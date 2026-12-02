@@ -26,23 +26,27 @@ npm run db:seed:gen  # 시드 → supabase/seed.sql 재생성
 
 `npm run build` 전에 `scripts/check-env.mjs`(prebuild)가 `.env*`에서 `NEXT_PUBLIC_*KEY|SECRET|CODE|TOKEN*` 변수를 찾으면 빌드를 멈춘다. 환경변수 목록은 `.env.example`.
 
-R1 완료 조건: `npm run build`·`npm test` 통과, 새로고침 후 상태 유지.
+완료 조건: `npm run build`·`npm test`·`npm run typecheck` 통과, 새로고침 후 상태 유지.
+
+`api` 모드 로컬 실행은 `.env.local`에 `NEXT_PUBLIC_DATA_MODE=api`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ANTHROPIC_API_KEY`가 있어야 한다. API를 curl로 부를 때 `x-stepup-actor`는 `상담사A|상담사B|팀장` 중 하나를 URI 인코딩해서 보낸다. 서버 상태는 `GET /api/health`(`{db, ai, jobs}`).
 
 개발자 URL 스위치: `?fail=1`(AI 분석 실패 시뮬레이션, T8), `?today=YYYY-MM-DD`(기준일 고정, sessionStorage에 유지; `?today=`로 해제).
 
 ## 아키텍처
 
-**프론트엔드 퍼스트**: 현재 R1은 서버 없이 브라우저만으로 동작한다(목 데이터 + `localStorage`). 서버가 필요한 세 가지는 인터페이스 뒤에 숨겨 두고, 이후 릴리스(R2 Supabase 저장, R3 Claude API 분석, R4 잡코리아 공고)는 **인터페이스를 바꾸지 않고 구현체만 추가**한다. 화면 코드는 구현체를 몰라야 한다.
+**프론트엔드 퍼스트**: 서버가 필요한 세 가지(저장·AI 분석·공고 검색)는 인터페이스 뒤에 숨겨 두고, 릴리스마다 **인터페이스를 바꾸지 않고 구현체만 추가**한다. 화면 코드는 구현체를 몰라야 한다. R1(목 + `localStorage`)·R2(Supabase)·R3(Claude)은 구현 완료, R4(잡코리아)는 API 규격 확정 전이라 뼈대만 있다.
 
-| 교체 지점 | 정의 | R1 구현체 | 이후 |
+| 교체 지점 | 정의 | mock 모드 | api 모드 |
 |---|---|---|---|
-| `DataSource` | `lib/data/DataSource.ts` | `lib/data/mock-source.ts` (시드 + `localStorage`, 키 접두어 `stepup:v1:`) | `api-source` (R2) |
-| `AnalysisSource` | `lib/ai/AnalysisSource.ts` | `lib/ai/mock-analyzer.ts` | `claude-analyzer` (R3, Route Handler 경유) |
-| `JobSource` | `lib/jobs/JobSource.ts` | `mock.ts`, `paste.ts` (`jobkorea.ts`는 자리만) | `jobkorea` (R4) |
+| `DataSource` | `lib/data/DataSource.ts` | `lib/data/mock-source.ts` (시드 + `localStorage`, 키 접두어 `stepup:v1:`) | `lib/data/api-source.ts` → `/api/*` → Supabase |
+| `AnalysisSource` | `lib/ai/AnalysisSource.ts` | `lib/ai/mock-analyzer.ts` | `lib/ai/api-analyzer.ts` → `/api/analyze` → `claude-analyzer` |
+| `JobSource` | `lib/jobs/JobSource.ts` | `mock.ts`, `paste.ts` | `jobkorea.ts` → `/api/jobs/search` (현재 503) |
 
 - 구현체 선택은 `lib/data/index.ts`의 `getDataSource()`/`getAnalysisSource()`에서 `NEXT_PUBLIC_DATA_MODE=mock|api`로 한다. `api` 모드는 `ApiSource`(`lib/data/api-source.ts`, fetch `/api/*`)와 `api-analyzer`(POST `/api/analyze`)를 쓴다.
 - **업무 규칙은 `lib/data/service.ts`의 `CaseService` 한 곳**에 있다. 브라우저(mock: `LocalStore`)와 서버(api: `SupabaseStore`, `lib/server/db.ts`)가 같은 서비스를 저장소만 바꿔 쓴다. 쓰기는 `Store.commit(Commit)` 한 번 = 한 트랜잭션(이력 포함). 시험은 `tests/helpers/memory-store.ts`.
 - 서버(`lib/server/`): `router.ts`(경로 표 + `.strict()` 본문 검사, `app/api/[...path]/route.ts`가 호출), `http.ts`(오류 → 상태 코드), `env.ts`(서버 환경변수), `access.ts` + `proxy.ts`(접근 코드 쿠키). `x-stepup-actor`(URI 인코딩)·`x-stepup-today`·`x-stepup-fail`은 운영에서 기준일·실패 스위치를 무시한다.
+- `proxy.ts`의 matcher는 `_next/` 전체를 제외해야 한다. `_next/webpack-hmr`가 proxy를 거치면 개발 서버에서 페이지가 무한 새로고침된다.
+- `claude-analyzer.ts`·`db.ts`는 `import "server-only"`라 tsx·vitest로 직접 실행할 수 없다. 시험할 로직은 순수 모듈(`analyze-core.ts`, `rows.ts`, `service.ts`)에 둔다.
 - DB(Supabase): `supabase/migrations/0001_init.sql`(표), `0002_functions.sql`(`stepup_commit` 범용 트랜잭션: `cases.rev` 낙관적 잠금 → 40001 = ConflictError, 하위 표 동기화, 이력). RLS 켜고 정책 없음, anon/authenticated 권한 회수 — 서버 secret 키로만 접근. 행 변환은 `lib/data/rows.ts`.
 - AI(R3): `lib/ai/analyze-core.ts`(요청 검사·프롬프트 조립·후처리, 순수), `claude-analyzer.ts`(server-only, 스트리밍 + `fallbacks: "default"` + JSON 추출·Zod 검사, 불일치 시 1회 재요청. 구조화 출력 `output_config.format`은 이 스키마에서 "grammar too large" 400이라 쓰지 않고 JSON Schema를 system에 넣는다), `output-schema.ts`(튜플 필드를 객체로 바꾼 모델용 스키마), 프롬프트는 `lib/ai/prompts/*.md`. `AI_PROVIDER=mock`이면 서버에서도 목 분석기(예제 외 입력은 422 `not_example`).
 - 공고 검색(R4): `lib/jobs/server/jobkorea.ts`의 `ADAPTER_READY`가 false인 동안 `/api/jobs/search`는 503, `/api/health`의 `jobs=false`로 화면 버튼이 비활성.
@@ -56,6 +60,13 @@ R1 완료 조건: `npm run build`·`npm test` 통과, 새로고침 후 상태 �
 
 예제 사례(C01·C02·C07)의 예제 자료가 원문 그대로 들어 있을 때만 `lib/data/mock/examples.ts`의 검증된 출력을 반환하고, 그 외 입력에는 `NotExampleError`를 던진다. 임의 입력에 그럴듯한 가짜 결과를 만들어 내지 않는다(불변 규칙 1). 분석 결과가 없어도 수동 기능은 모두 쓸 수 있어야 한다.
 
+## 배포·DB 운영
+
+- Vercel에 GitHub `main`이 연동되어 api 모드로 운영 배포된다. 환경변수는 Vercel 대시보드에서 관리하며, 바꾼 뒤에는 **재배포해야 반영**된다(`NEXT_PUBLIC_DATA_MODE`는 빌드 때 번들에 박힌다).
+- api 모드 + 운영에서 `APP_ACCESS_CODE`가 비어 있으면 `instrumentation.ts`가 서버 시작을 막는다(모든 요청 500). Preview 배포도 이 변수가 필요하다.
+- Supabase 프로젝트 ID `ycdhptaiaqtnssctepfi`. 마이그레이션은 Supabase MCP(`apply_migration`)로 적용했다(로컬 Supabase CLI 미사용). 스키마를 바꿀 때는 `supabase/migrations/`에 새 번호 파일을 추가해 적용하고, `rows.ts`·`schemas.ts`를 함께 맞춘 뒤 `npm run db:seed:gen`으로 시드를 다시 만든다.
+- 서버 데이터 초기화(`POST /api/admin/reset`)는 `ALLOW_RESET=1`일 때만 된다. 운영에는 두지 않는다.
+
 ## 불변 규칙 (PRD §7.2)
 
 1. 원문에 없는 값을 만들지 않는다 — 근거 문장은 `verifyQuote`로 원문 대조.
@@ -63,7 +74,7 @@ R1 완료 조건: `npm run build`·`npm test` 통과, 새로고침 후 상태 �
 3. 필수요건 불충족·미확인 공고는 추천 후보로 확정하지 않는다.
 4. 민감 정보(6대 질문 Q05 민감 선택지·기타 메모 등)는 매칭·코칭 근거로 쓰지 않는다 — `buildAnalyzeRequest`에서 제외.
 5. 후속조치는 담당자·기한 필수.
-6. DataSource의 모든 쓰기 함수는 `appendAudit`으로 이력을 함께 남긴다.
+6. DataSource의 모든 쓰기 함수는 이력을 함께 남긴다(`CaseService`가 `Commit.audit`에 넣어 같은 트랜잭션으로 저장).
 7. 입사·근속·퇴사·사후관리 완료는 상담사 확인으로만. 날짜 경과로 상태를 자동으로 바꾸는 코드를 두지 않는다.
 
-또한 주민등록번호·전화번호·이메일 형식이 있으면 분석·저장하지 않는다(`lib/guard.ts`, mock-source의 `guardPii`). API 키는 클라이언트 코드에 넣지 않으며, R3 이후에도 `NEXT_PUBLIC_` 접두어 없이 `.env.local`에만 둔다.
+또한 주민등록번호·전화번호·이메일 형식이 있으면 분석·저장하지 않는다(`lib/guard.ts`, `service.ts`의 `guardPii`, `/api/analyze`의 `checkAnalyzeRequest`). API 키는 클라이언트 코드에 넣지 않으며, R3 이후에도 `NEXT_PUBLIC_` 접두어 없이 `.env.local`에만 둔다.
