@@ -54,7 +54,7 @@ export function ApplicationsPanel() {
         <div className="flex flex-wrap items-end gap-2 rounded-lg border border-gray-200 p-2">
           <div>
             <label className="label" htmlFor="app-post">공고</label>
-            <select id="app-post" className="input w-36" value={form.posting_id} onChange={(e) => pickPosting(e.target.value)}>
+            <select id="app-post" className="input w-36 max-w-full" value={form.posting_id} onChange={(e) => pickPosting(e.target.value)}>
               <option value="">(공고 없음)</option>
               {bundle.postings.map((p) => <option key={p.id} value={p.id}>{p.id} {p.title}</option>)}
             </select>
@@ -100,12 +100,14 @@ export function ApplicationsPanel() {
           </div>
         )}
         {bundle.applications.length > 0 && (
-          <table className="mt-2 w-full border-collapse text-xs">
+          <div className="table-scroll mt-2">
+          <table className="w-full min-w-[480px] border-collapse text-xs">
             <thead><tr><th className="th">날짜</th><th className="th">공고</th><th className="th">직무</th><th className="th">결과</th><th className="th">사유</th></tr></thead>
             <tbody>{[...bundle.applications].reverse().map((a) => (
-              <tr key={a.id}><td className="td">{a.at}</td><td className="td">{a.posting_id ?? "—"}</td><td className="td">{a.job}</td><td className="td font-semibold">{a.result}</td><td className="td">{a.reason || "—"}</td></tr>
+              <tr key={a.id}><td className="td whitespace-nowrap">{a.at}</td><td className="td">{a.posting_id ?? "—"}</td><td className="td">{a.job}</td><td className="td font-semibold">{a.result}</td><td className="td">{a.reason || "—"}</td></tr>
             ))}</tbody>
           </table>
+          </div>
         )}
       </section>
 
@@ -117,7 +119,7 @@ export function ApplicationsPanel() {
             {myEmps.map((e: Employment) => {
               const done = emp!.reviews.filter((r) => r.employment_id === e.id && r.status === "completed").length;
               return (
-                <li key={e.id} className="flex items-center gap-2 rounded border border-gray-200 px-2 py-1">
+                <li key={e.id} className="flex flex-wrap items-center gap-2 rounded border border-gray-200 px-2 py-1">
                   <b>{e.company_alias}</b> {e.job} · 취업일 {e.start_date} · 취업 후 {formatElapsed(elapsed(e.start_date, e.end_date ?? today))} · 완료 {done}/7
                   <span className="tag-neutral">{{ active: "관리 중", ended: "퇴사", closed: "6개월 관리완료" }[e.status]}</span>
                   <Link className="btn-ghost btn-xs ml-auto" href={`/followups?tab=retention&emp=${e.id}`}>사후관리 기록 →</Link>
@@ -143,8 +145,8 @@ export function ApplicationsPanel() {
               {f.status === "done" ? (
                 <span className="ml-auto text-xs text-gray-600">결과: {f.result}</span>
               ) : (
-                <span className="ml-auto flex gap-1">
-                  <input className="input w-48 py-0.5 text-xs" aria-label="완료 결과" placeholder="결과 한 줄(필수)" value={doneText[f.id] ?? ""} onChange={(e) => setDoneText({ ...doneText, [f.id]: e.target.value })} />
+                <span className="flex w-full gap-1 sm:ml-auto sm:w-auto">
+                  <input className="input py-0.5 text-xs sm:w-48" aria-label="완료 결과" placeholder="결과 한 줄(필수)" value={doneText[f.id] ?? ""} onChange={(e) => setDoneText({ ...doneText, [f.id]: e.target.value })} />
                   <button className="btn-secondary btn-xs" disabled={!(doneText[f.id] ?? "").trim()} onClick={() => complete(f)}>완료</button>
                 </span>
               )}

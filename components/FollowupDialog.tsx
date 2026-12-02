@@ -24,7 +24,7 @@ export function FollowupDialog({ caseId, refType, refId, defaultAction = "", onS
 
   return (
     <div className={`flex flex-wrap items-end gap-2 ${compact ? "" : "rounded-lg border border-gray-200 p-2"}`}>
-      <div className="min-w-48 flex-1">
+      <div className="w-full min-w-48 flex-1 sm:w-auto">
         <label className="label" htmlFor={`fu-a-${refId ?? caseId}`}>무엇을</label>
         <input id={`fu-a-${refId ?? caseId}`} className="input" value={action} onChange={(e) => setAction(e.target.value)} />
       </div>

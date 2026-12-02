@@ -87,7 +87,7 @@ export function AppProvider({ config, children }: { config: AppConfig; children:
     <Ctx.Provider value={value}>
       {mounted ? children : <div className="p-8 text-gray-500">불러오는 중…</div>}
       {pii && <PiiWarning message={pii} onClose={() => setPii(null)} />}
-      <div className="pointer-events-none fixed bottom-20 right-4 z-50 flex w-96 flex-col gap-2" role="status" aria-live="polite">
+      <div className="pointer-events-none fixed inset-x-3 bottom-20 z-50 flex flex-col gap-2 sm:inset-x-auto sm:right-4 sm:w-96" role="status" aria-live="polite">
         {toasts.map((t) => (
           <div
             key={t.id}

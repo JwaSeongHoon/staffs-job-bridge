@@ -10,7 +10,7 @@ export function PackageView() {
   const iap = latestIap(bundle);
   const cards = latestAnalysis(bundle, "w2")?.result_json?.cards ?? [];
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       <div className="rounded-lg border border-brand-200 p-3">
         <h3 className="mb-2 text-sm font-bold text-brand-700">
           확정된 알선 기준 패키지 {iap ? `(IAP v${iap.version}, ${iap.created_at.slice(0, 10)} ${iap.created_by})` : ""}

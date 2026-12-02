@@ -82,7 +82,7 @@ export function RetentionChecklist({ review, employment, onChanged, onEndRequest
 
   return (
     <div className="rounded-lg border border-gray-200 p-3">
-      <div className="mb-2 flex items-center gap-2">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
         <h4 className="text-sm font-bold">{label} 회차 · 예정일 {d.due_date}</h4>
         <span className="tag-neutral">{REVIEW_STATUS_LABEL[review.status]}</span>
         {review.status !== "completed" && review.status !== "cancelled" && review.due_date < today && <span className="tag-solid-hot">기한 초과</span>}
@@ -90,7 +90,7 @@ export function RetentionChecklist({ review, employment, onChanged, onEndRequest
         {readOnly && <span className="text-xs text-gray-500">{review.status === "cancelled" ? "취소된 회차(이력 보존, 수정 불가)" : review.status === "completed" ? "완료된 회차" : "관리 중이 아닌 취업 건"}</span>}
       </div>
 
-      <div className="mb-2 grid grid-cols-4 gap-2">
+      <div className="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label className="label" htmlFor={`rc-date-${review.id}`}>실제 연락·확인일</label>
           <input id={`rc-date-${review.id}`} type="date" max={today} className="input" disabled={readOnly} value={d.confirmed_at ?? ""} onChange={(e) => setD({ ...d, confirmed_at: e.target.value || null })} />
@@ -113,7 +113,8 @@ export function RetentionChecklist({ review, employment, onChanged, onEndRequest
         </div>
       </div>
 
-      <table className="w-full border-collapse text-sm">
+      <div className="table-scroll">
+      <table className="w-full min-w-[560px] border-collapse text-sm">
         <thead><tr><th className="th">체크 항목</th><th className="th">상태</th><th className="th w-[40%]">사유·후속조치</th></tr></thead>
         <tbody>
           {items.map((it) => {
@@ -153,6 +154,7 @@ export function RetentionChecklist({ review, employment, onChanged, onEndRequest
           })}
         </tbody>
       </table>
+      </div>
 
       {!readOnly && (
         <>
@@ -165,7 +167,7 @@ export function RetentionChecklist({ review, employment, onChanged, onEndRequest
             <button className="btn-secondary" onClick={() => save(review.status === "scheduled" || review.status === "unreachable" ? "in_progress" : review.status)}>저장(진행 중)</button>
             <button className="btn-outline" onClick={() => setUnreach({ ...unreach, open: !unreach.open })} aria-expanded={unreach.open}>연락 불가</button>
             {unreach.open && (
-              <span className="flex items-center gap-1 rounded border border-orange-200 bg-orange-50 px-2 py-1 text-xs">
+              <span className="flex flex-wrap items-center gap-1 rounded border border-orange-200 bg-orange-50 px-2 py-1 text-xs">
                 재연락 담당*
                 <select className="input w-24 py-0.5 text-xs" value={unreach.owner} onChange={(e) => setUnreach({ ...unreach, owner: e.target.value as Actor })}>
                   <option value="">선택</option>{ACTORS.map((a) => <option key={a}>{a}</option>)}
@@ -175,7 +177,7 @@ export function RetentionChecklist({ review, employment, onChanged, onEndRequest
                 <button className="btn-primary btn-xs" disabled={!unreach.owner || !unreach.due} onClick={markUnreachable}>기록</button>
               </span>
             )}
-            <button className="btn-primary ml-auto" disabled={problems.length > 0} onClick={() => save("completed")} title={problems.join(", ")}>완료</button>
+            <button className="btn-primary w-full sm:ml-auto sm:w-auto" disabled={problems.length > 0} onClick={() => save("completed")} title={problems.join(", ")}>완료</button>
           </div>
           <p className="mt-1 text-xs text-gray-500">연락 실패는 퇴사로 처리하지 않습니다. ‘퇴사 확인’을 저장하면 퇴사 처리로 이어집니다.</p>
         </>

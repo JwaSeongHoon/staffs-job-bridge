@@ -21,14 +21,14 @@ export function CasesPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <AppHeader />
-      <main className="flex flex-col gap-4 p-5">
-        <div className="flex items-center gap-2">
+      <main className="flex flex-col gap-3 p-3 sm:gap-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-lg font-bold text-gray-900">사례 목록 <span className="ml-1 text-sm font-medium text-gray-400">{shown.length}건</span></h1>
           <label htmlFor="case-q" className="sr-only">검색</label>
-          <span className="relative ml-auto w-96"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" aria-hidden /><input id="case-q" className="input h-10 pl-9" placeholder="목표 직무·조건·결과 키워드 (예: 재고관리, 서류탈락)" value={q} onChange={(e) => setQ(e.target.value)} /></span>
+          <span className="relative w-full sm:ml-auto sm:w-96"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" aria-hidden /><input id="case-q" className="input h-10 pl-9" placeholder="목표 직무·조건·결과 키워드 (예: 재고관리, 서류탈락)" value={q} onChange={(e) => setQ(e.target.value)} /></span>
         </div>
-        <div className="card overflow-hidden">
-          <table className="w-full border-collapse text-sm">
+        <div className="card table-scroll">
+          <table className="w-full min-w-[760px] border-collapse text-sm [&_th]:whitespace-nowrap">
             <thead><tr>{["가명 ID", "현재 단계", "목표 직무", "미결 확인", "기한 초과 후속조치", "담당", "최근 수정일", ""].map((h) => <th key={h} className="th">{h}</th>)}</tr></thead>
             <tbody>
               {shown.length === 0 && <tr><td className="td text-gray-500" colSpan={8}>사례가 없습니다.</td></tr>}
@@ -40,7 +40,7 @@ export function CasesPage() {
                   <td className="td">{c.open_checks > 0 ? <span className="tag-new">{c.open_checks}건</span> : "0"}</td>
                   <td className="td">{c.overdue_followups > 0 ? <span className="tag-solid-hot">{c.overdue_followups}건</span> : "0"}</td>
                   <td className="td">{c.created_by}</td>
-                  <td className="td text-xs text-gray-500">{new Date(c.updated_at).toLocaleString("ko-KR")}</td>
+                  <td className="td text-xs whitespace-nowrap text-gray-500">{new Date(c.updated_at).toLocaleString("ko-KR")}</td>
                   <td className="td w-8 text-gray-300"><ChevronRight className="size-4" aria-hidden /></td>
                 </tr>
               ))}

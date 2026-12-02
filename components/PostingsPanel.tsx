@@ -88,7 +88,8 @@ export function PostingsPanel() {
       {bundle.postings.length === 0 ? (
         <p className="text-sm text-gray-500">공고가 없습니다. 목 공고를 불러오거나 원문을 붙여넣으세요. ③ 자료 붙여넣기 칸의 공고도 분석 시 함께 저장됩니다.</p>
       ) : (
-        <table className="w-full table-fixed border-collapse text-xs">
+        <div className="table-scroll">
+        <table className="w-full min-w-[720px] table-fixed border-collapse text-xs">
           <colgroup><col className="w-14" /><col className="w-[22%]" /><col className="w-[24%]" /><col /><col className="w-24" /><col className="w-20" /></colgroup>
           <thead><tr><th className="th">ID</th><th className="th">제목·회사</th><th className="th">근무지(제목 / 본문 실제)</th><th className="th">필수 / 우대</th><th className="th">임금·시간·형태</th><th className="th">마감·출처</th></tr></thead>
           <tbody>
@@ -110,6 +111,7 @@ export function PostingsPanel() {
             })}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   );

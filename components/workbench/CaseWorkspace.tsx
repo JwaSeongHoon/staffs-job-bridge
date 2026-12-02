@@ -77,12 +77,13 @@ export function CaseWorkspace({ caseId, onChanged }: { caseId: string; onChanged
   return (
     <CaseContext.Provider value={ctx}>
       {slot && createPortal(<StepTabs step={step} onChange={setStep} />, slot)}
-      <main className="grid flex-1 grid-cols-[minmax(0,1fr)_360px] gap-4 p-4 pb-24">
+      {/* lg(1024px) 이상: 좌우 2단 / 그보다 좁으면(태블릿 세로·휴대폰) 1단으로 쌓는다 */}
+      <main className="grid flex-1 grid-cols-1 gap-3 p-3 pb-24 sm:gap-4 sm:p-4 sm:pb-24 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
         <section className="flex min-w-0 flex-col gap-3" aria-label="자료와 결과">
           <PasteBox key={`${bundle.case.id}-${step}`} textareaRef={pasteRef} />
           <ResultTabs key={`tabs-${step}`} />
         </section>
-        <aside className="sticky top-[100px] flex max-h-[calc(100vh-180px)] flex-col gap-3 self-start overflow-y-auto pr-1" aria-label="확인 필요·코칭·질문">
+        <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-[100px] lg:max-h-[calc(100vh-180px)] lg:self-start lg:overflow-y-auto lg:pr-1" aria-label="확인 필요·코칭·질문">
           <RightPanel />
         </aside>
       </main>

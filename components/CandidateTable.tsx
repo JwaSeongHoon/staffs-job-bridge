@@ -23,11 +23,12 @@ export function CandidateTable() {
 
   return (
     <div>
-      <div className="mb-2 flex items-center gap-2 text-xs text-gray-500">
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-gray-500">
         <AiBadge />
         대조 기준: {iap ? `IAP v${iap.version} 알선 기준 패키지(목표 ${iap.package.goal})` : `원장(목표 ${bundle.ledger.goal || "미기재"}) — IAP 미확정`}
       </div>
-      <table className="w-full table-fixed border-collapse text-sm">
+      <div className="table-scroll">
+      <table className="w-full min-w-[760px] table-fixed border-collapse text-sm">
         <colgroup><col className="w-[18%]" /><col className="w-20" /><col className="w-24" /><col /><col className="w-[24%]" /><col className="w-28" /></colgroup>
         <thead><tr><th className="th">공고</th><th className="th">IAP 목표</th><th className="th">상태</th><th className="th">대조 근거</th><th className="th">상태 이유</th><th className="th"></th></tr></thead>
         <tbody>
@@ -51,6 +52,7 @@ export function CandidateTable() {
           ))}
         </tbody>
       </table>
+      </div>
       <p className="mt-2 text-xs text-gray-500">필수요건 불충족·미확인 공고는 추천 후보로 확정하지 않습니다. 우대요건 미충족으로는 배제하지 않습니다. 선택한 공고로 안내문·알선일지가 이어집니다.</p>
     </div>
   );

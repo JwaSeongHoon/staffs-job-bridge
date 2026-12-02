@@ -37,7 +37,7 @@ export function ResultTabs() {
   const cur = tabs.find((t) => t.id === active) ?? tabs[0];
   return (
     <div className="card">
-      <div className="tabs px-4 pt-1" role="tablist" aria-label="결과">
+      <div className="tabs px-2 pt-1 sm:px-4" role="tablist" aria-label="결과">
         {tabs.map((t) => (
           <button key={t.id} role="tab" aria-selected={t.id === cur.id} onClick={() => setActive(t.id)}
             className={`tab ${t.id === cur.id ? "tab-active" : ""}`}>
@@ -45,7 +45,7 @@ export function ResultTabs() {
           </button>
         ))}
       </div>
-      <div className="p-4" role="tabpanel">{cur.render()}</div>
+      <div className="p-3 sm:p-4" role="tabpanel">{cur.render()}</div>
     </div>
   );
 }

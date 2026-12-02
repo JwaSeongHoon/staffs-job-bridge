@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { CORE_QUESTIONS } from "@/lib/config";
 import { coreSummary } from "@/lib/domain/core-questions";
@@ -32,6 +33,7 @@ export function LedgerBar() {
   const l = bundle.ledger;
   const coreLine = coreSummary(CORE_QUESTIONS.questions, bundle.core_answers);
   const unresolved = bundle.checks.filter((c) => c.status !== "ok").length;
+  const [open, setOpen] = useState(false);
 
   async function copy() {
     await navigator.clipboard.writeText(ledgerText(l, coreLine, unresolved));
@@ -43,10 +45,19 @@ export function LedgerBar() {
   }
 
   return (
-    <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-gray-200 bg-white/95 px-4 py-2 backdrop-blur" aria-label="케이스 원장">
-      <div className="flex items-center gap-3 text-xs">
+    <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-gray-200 bg-white/95 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:px-4" aria-label="케이스 원장">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs md:flex-nowrap">
         <span className="shrink-0 font-bold text-brand-700">케이스 원장 · {bundle.case.id}</span>
-        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+        {/* 좁은 화면: 접힌 상태에서는 목표·미결만 한 줄로 */}
+        {!open && (
+          <span className="min-w-0 flex-1 truncate md:hidden">
+            <b>목표</b> {l.goal || <em className="text-gray-400">미기재</em>} · <b>미결</b> {unresolved}건
+          </span>
+        )}
+        <button className="btn-ghost btn-xs ml-auto shrink-0 md:hidden" onClick={() => setOpen(!open)} aria-expanded={open}>
+          {open ? "접기 ▾" : "펼치기 ▴"}
+        </button>
+        <div className={`${open ? "flex" : "hidden"} max-h-[45vh] w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 overflow-y-auto md:flex md:max-h-none md:w-auto md:flex-1 md:overflow-visible`}>
           <span><b>목표</b> {l.goal || <em className="text-gray-400">미기재</em>}</span>
           {l.scope && <span><b>범위</b> {l.scope}</span>}
           {l.conds.map(([i, v, c]) => (
@@ -60,8 +71,10 @@ export function LedgerBar() {
           <span><b>6대 질문</b> {coreLine}</span>
           <span><b>미결</b> {unresolved}건{l.pending ? ` · ${l.pending}` : ""}</span>
         </div>
-        <button className="btn-secondary btn-xs shrink-0" onClick={copy}>요약 복사</button>
-        <button className="btn-ghost btn-xs shrink-0" onClick={clear}>비우기</button>
+        <div className={`${open ? "flex" : "hidden"} shrink-0 gap-1 md:flex md:gap-3`}>
+          <button className="btn-secondary btn-xs shrink-0" onClick={copy}>요약 복사</button>
+          <button className="btn-ghost btn-xs shrink-0" onClick={clear}>비우기</button>
+        </div>
       </div>
     </footer>
   );

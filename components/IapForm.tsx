@@ -66,11 +66,11 @@ function IapFormInner() {
       <CoreSummary />
       <GoalChangeBanner />
       {draft && (
-        <div className="flex items-center gap-2 text-xs text-gray-600">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
           <AiBadge /> 원장 값 → AI 초안(iap_draft) 순으로 미리 채웠습니다. 상담사가 고친 칸은 덮어쓰지 않습니다.
         </div>
       )}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="목표 직무 *" id="goal"><input id="goal" className="input" value={v.goal} onChange={(e) => set("goal", e.target.value)} /></Field>
         <Field label="동일직무 범위" id="scope" hint="알선 때 공고 대조 범위. 제외 업무는 '(운전 제외)'처럼 괄호로">
           <input id="scope" className="input" value={v.scope} onChange={(e) => set("scope", e.target.value)} onBlur={checkScope} />
@@ -80,18 +80,18 @@ function IapFormInner() {
           <Field key={k} label={{ wage: "희망임금", hours: "근무시간", employment_type: "고용형태" }[k]} id={k}>
             <div className="flex gap-1">
               <input id={k} className="input" value={v[k]} onChange={(e) => set(k, e.target.value)} />
-              <select className="input w-20" aria-label="조건 구분" value={v.cond_flags[k]} onChange={(e) => set("cond_flags", { ...v.cond_flags, [k]: e.target.value as CondFlag })}>
+              <select className="input w-20 shrink-0" aria-label="조건 구분" value={v.cond_flags[k]} onChange={(e) => set("cond_flags", { ...v.cond_flags, [k]: e.target.value as CondFlag })}>
                 {FLAGS.map((f) => <option key={f}>{f}</option>)}
               </select>
             </div>
           </Field>
         ))}
-        <div className="col-span-3">
+        <div className="sm:col-span-2 lg:col-span-3">
           <Field label="경력 (자유 서술)" id="career"><textarea id="career" className="input h-16" value={v.career} onChange={(e) => set("career", e.target.value)} /></Field>
         </div>
-        <fieldset className="col-span-3">
+        <fieldset className="sm:col-span-2 lg:col-span-3">
           <legend className="label">필요한 도움 (복수 선택)</legend>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             {SUPPORT.map((s) => (
               <label key={s} className="flex items-center gap-1.5 text-sm">
                 <input type="checkbox" className="accent-brand-600" checked={v.support_needs.includes(s)}
@@ -99,10 +99,10 @@ function IapFormInner() {
                 {s}
               </label>
             ))}
-            <input className="input flex-1" aria-label="필요한 도움 메모" placeholder="메모" value={v.support_note} onChange={(e) => set("support_note", e.target.value)} />
+            <input className="input min-w-40 flex-1" aria-label="필요한 도움 메모" placeholder="메모" value={v.support_note} onChange={(e) => set("support_note", e.target.value)} />
           </div>
         </fieldset>
-        <div className="col-span-2">
+        <div className="sm:col-span-2">
           <Field label="활동계획·기간 (예시 기간을 넣지 않습니다)" id="plan"><textarea id="plan" className="input h-16" value={v.plan} onChange={(e) => set("plan", e.target.value)} /></Field>
         </div>
         <Field label="집중취업알선 희망 기간 (앱이 계산하지 않음)" id="ip-start">
@@ -112,7 +112,7 @@ function IapFormInner() {
             <input type="date" aria-label="집중취업알선 끝" className="input" value={v.intensive_period.end} onChange={(e) => set("intensive_period", { ...v.intensive_period, end: e.target.value })} />
           </div>
         </Field>
-        <div className="col-span-3">
+        <div className="sm:col-span-2 lg:col-span-3">
           <Field label={`변경사유${prev ? " * (이전 버전이 있어 필수)" : ""}`} id="reason">
             <input id="reason" className={`input ${err?.includes("변경사유") ? "border-red-500" : ""}`} value={v.change_reason} onChange={(e) => set("change_reason", e.target.value)} />
           </Field>
@@ -121,10 +121,12 @@ function IapFormInner() {
       {diff.length > 0 && (
         <div className="rounded-lg border border-orange-200 bg-orange-50/50 p-2">
           <div className="mb-1 text-xs font-bold text-orange-800">이전 버전(v{prev!.version}) 대비 바뀐 칸 {diff.length}개</div>
-          <table className="w-full text-xs">
+          <div className="table-scroll">
+          <table className="w-full min-w-[420px] text-xs">
             <thead><tr><th className="th w-32">항목</th><th className="th">v{prev!.version}</th><th className="th">지금 입력</th></tr></thead>
             <tbody>{diff.map((d) => <tr key={d.field}><td className="td font-semibold">{d.field}</td><td className="td text-gray-500">{d.before || "—"}</td><td className="td">{d.after || "—"}</td></tr>)}</tbody>
           </table>
+          </div>
         </div>
       )}
       {pii.length > 0 && (
@@ -132,14 +134,14 @@ function IapFormInner() {
           ⚠ {piiMessage(pii)} 해당 내용을 지우거나 가명으로 바꾸면 다시 저장됩니다.
         </p>
       )}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {err && <span className="text-sm text-red-600" role="alert">{err}</span>}
         {bundle.iap_versions.length > 0 && (
           <span className="text-xs text-gray-500">
             확정 이력: {[...bundle.iap_versions].sort((x, y) => x.version - y.version).map((x) => `v${x.version} ${x.created_at.slice(0, 10)} ${x.created_by}${x.change_reason ? `(${x.change_reason})` : ""}`).join(" · ")}
           </span>
         )}
-        <button className="btn-primary ml-auto" onClick={confirmIap}>IAP 확정 (새 버전 저장)</button>
+        <button className="btn-primary w-full sm:ml-auto sm:w-auto" onClick={confirmIap}>IAP 확정 (새 버전 저장)</button>
       </div>
     </div>
   );
@@ -163,12 +165,12 @@ function CoreSummary() {
   const unconfirmed = defs.filter((_, i) => answers[i].status !== "confirmed");
   return (
     <div className="rounded-lg border border-gray-200 bg-gray-50 p-2">
-      <div className="mb-1 flex items-center gap-2 text-xs">
+      <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
         <b>6대 핵심 질문 (상담사 확인 응답, 읽기 전용)</b>
         {unconfirmed.length > 0 && <span className="tag-new">미확인 {unconfirmed.length}건: {unconfirmed.map((d) => d.id).join(", ")}</span>}
-        <span className="ml-auto text-gray-400">자동 점수화·유형 분류·필요한 도움 자동 선택은 하지 않습니다</span>
+        <span className="text-gray-400 sm:ml-auto">자동 점수화·유형 분류·필요한 도움 자동 선택은 하지 않습니다</span>
       </div>
-      <ul className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs">
+      <ul className="grid grid-cols-1 gap-x-4 sm:grid-cols-2 gap-y-0.5 text-xs">
         {defs.map((d, i) => {
           const a = answers[i];
           return (
@@ -196,7 +198,7 @@ function GoalChangeBanner() {
   if (!pending) return null;
   const cur = latestIap(bundle)?.goal ?? bundle.ledger.goal;
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 p-2 text-sm" role="alert">
+    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-red-300 bg-red-50 p-2 text-sm" role="alert">
       <span>⚠ 새 희망직무 <b>“{pending}”</b>가 현재 IAP 목표 <b>“{cur}”</b>와 다릅니다. IAP와 원장을 덮어쓰지 않았습니다. 목표를 바꿀까요?</span>
       <button className="btn-primary btn-xs ml-auto shrink-0" onClick={() => act(() => ds.resolveGoalChange(bundle.case.id, true), "IAP 입력란 목표에 반영했습니다. 변경사유를 적고 확정하세요.")}>변경 상담으로 반영</button>
       <button className="btn-secondary btn-xs shrink-0" onClick={() => act(() => ds.resolveGoalChange(bundle.case.id, false))}>지금은 유지</button>

@@ -54,11 +54,11 @@ export function RetentionList({ initialEmp }: { initialEmp: string | null }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-6 gap-2">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
         {cards.map(([label, n, Icon, tone]) => (
-          <div key={label} className="card flex items-center gap-3 px-4 py-3">
-            <span className={`icon-tile ${tone}`}><Icon className="size-5" aria-hidden /></span>
-            <div>
+          <div key={label} className="card flex items-center gap-3 px-3 py-3 sm:px-4">
+            <span className={`icon-tile max-sm:hidden ${tone}`}><Icon className="size-5" aria-hidden /></span>
+            <div className="min-w-0">
               <div className="text-xs font-medium text-gray-500">{label}</div>
               <div className="text-xl font-bold text-gray-900">{n}<span className="ml-0.5 text-xs font-medium text-gray-400">명</span></div>
             </div>
@@ -72,11 +72,11 @@ export function RetentionList({ initialEmp }: { initialEmp: string | null }) {
         <Filter label="기한" value={f.due} onChange={(v) => setF({ ...f, due: v as DueFilter })} options={[["overdue", "초과"], ["today", "오늘"], ["scheduled", "예정"]]} />
         <Filter label="근속 확인 상태" value={f.result} onChange={(v) => setF({ ...f, result: v })} options={["재직 확인", "확인 불가", "퇴사 확인", "확인 전"]} />
         <label className="flex items-center gap-1 pb-1.5"><input type="checkbox" checked={f.support} onChange={(e) => setF({ ...f, support: e.target.checked })} /> 지원 필요만</label>
-        <span className="ml-auto pb-1.5 text-xs text-gray-500">정렬: 기한 초과 → 오늘 → 예정일 · 기준일 {today}</span>
+        <span className="w-full pb-1.5 text-xs text-gray-500 sm:ml-auto sm:w-auto">정렬: 기한 초과 → 오늘 → 예정일 · 기준일 {today}</span>
       </div>
 
-      <div className="card overflow-hidden">
-        <table className="w-full border-collapse text-sm">
+      <div className="card table-scroll">
+        <table className="w-full min-w-[1080px] border-collapse text-sm max-lg:[&_td]:whitespace-nowrap max-lg:[&_th]:whitespace-nowrap">
           <thead>
             <tr>
               {["가명 ID", "취업처·직무", "취업일", "경과기간", "관리 구간", "다음 관리일", "최근 근속 확인", "완료 회차", "담당자", "상태", ""].map((h) => <th key={h} className="th">{h}</th>)}
@@ -88,7 +88,7 @@ export function RetentionList({ initialEmp }: { initialEmp: string | null }) {
               <tr key={r.employment.id} className={r.employment.id === sel ? "bg-brand-50" : ""}>
                 <td className="td font-bold"><Link className="text-brand-700 underline" href={`/?case=${r.employment.case_id}`}>{r.employment.case_id}</Link></td>
                 <td className="td">{r.employment.company_alias}<div className="text-xs text-gray-500">{r.employment.job || "—"}</div></td>
-                <td className="td">{r.employment.start_date}</td>
+                <td className="td whitespace-nowrap">{r.employment.start_date}</td>
                 <td className="td">취업 후 {formatElapsed(r.elapsed)}<div className="text-xs text-gray-500">{r.elapsed.totalDays}일 경과{r.employment.status === "ended" ? " (퇴사일까지)" : ""}</div></td>
                 <td className="td">{r.band}</td>
                 <td className="td">
@@ -161,7 +161,7 @@ function RetentionDetail({ row, followups, onChanged }: { row: RetentionRow; fol
   }
 
   return (
-    <section className="card p-4" aria-label="사후관리 상세">
+    <section className="card p-3 sm:p-4" aria-label="사후관리 상세">
       <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
         <h3 className="text-base font-bold">{emp.case_id} · {emp.company_alias}</h3>
         <span>직무 {emp.job || "—"}</span>
@@ -170,7 +170,7 @@ function RetentionDetail({ row, followups, onChanged }: { row: RetentionRow; fol
         <span>6개월 도래 <b>{row.m6Date}</b></span>
         <span>담당 {emp.owner}</span>
         <span className="tag-neutral">{{ active: "관리 중", ended: `퇴사 ${emp.end_date} (${emp.end_reason})`, closed: `6개월 관리완료 ${emp.closed_at?.slice(0, 10)}` }[emp.status]}</span>
-        <span className="ml-auto flex gap-1">
+        <span className="flex flex-wrap gap-1 sm:ml-auto">
           {emp.status === "active" && <>
             <button className="btn-ghost btn-xs" onClick={() => { setPanel(panel === "correct" ? "" : "correct"); setForm({ date: emp.start_date, reason: "" }); }}>취업일 정정</button>
             <button className="btn-ghost btn-xs" onClick={() => { setPanel(panel === "end" ? "" : "end"); setForm({ date: today, reason: "" }); }}>퇴사 확인</button>
@@ -180,12 +180,12 @@ function RetentionDetail({ row, followups, onChanged }: { row: RetentionRow; fol
         </span>
       </div>
       {panel && (
-        <div className="mb-2 flex items-end gap-2 rounded border border-orange-200 bg-orange-50 p-2 text-sm">
+        <div className="mb-2 flex flex-wrap items-end gap-2 rounded border border-orange-200 bg-orange-50 p-2 text-sm">
           <div>
             <label className="label" htmlFor="emp-d">{panel === "correct" ? "정정 취업일" : "퇴사일"}</label>
             <input id="emp-d" type="date" max={today} className="input" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
           </div>
-          <div className="flex-1">
+          <div className="min-w-48 flex-1">
             <label className="label" htmlFor="emp-r">{panel === "correct" ? "정정 사유" : "퇴사 사유"} *</label>
             <input id="emp-r" className="input" value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} />
           </div>
@@ -194,17 +194,17 @@ function RetentionDetail({ row, followups, onChanged }: { row: RetentionRow; fol
         </div>
       )}
 
-      <div className="mb-2 flex gap-1" role="tablist" aria-label="관리 회차">
+      <div className="no-scrollbar mb-2 flex gap-1 overflow-x-auto" role="tablist" aria-label="관리 회차">
         {row.reviews.map((r) => (
           <button key={r.id} role="tab" aria-selected={r.milestone === m} onClick={() => setM(r.milestone)}
-            className={`rounded-xl border px-3 py-1.5 text-xs transition-colors ${r.milestone === m ? "border-brand-600 bg-brand-600 text-white shadow-sm" : "border-gray-200 bg-white text-gray-700 hover:border-brand-200 hover:bg-brand-50"}`}>
+            className={`shrink-0 rounded-xl border px-3 py-1.5 text-xs whitespace-nowrap transition-colors ${r.milestone === m ? "border-brand-600 bg-brand-600 text-white shadow-sm" : "border-gray-200 bg-white text-gray-700 hover:border-brand-200 hover:bg-brand-50"}`}>
             <div className="font-bold">{MILESTONE_LABEL[r.milestone]}</div>
             <div>{r.due_date.slice(5)} · {REVIEW_STATUS_LABEL[r.status]}{r.status !== "completed" && r.status !== "cancelled" && r.due_date < today ? " ⚠" : ""}</div>
           </button>
         ))}
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_300px] gap-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
         <RetentionChecklist key={`${review.id}-${review.updated_at}`} review={review} employment={emp} onChanged={() => void onChanged()}
           onEndRequested={(date) => { setPanel("end"); setForm({ date, reason: "" }); }} />
         <div className="flex flex-col gap-3">

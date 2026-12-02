@@ -51,9 +51,9 @@ export function Workbench() {
   return (
     <div className="flex min-h-screen flex-col">
       <AppHeader>
-        <div className="flex h-14 items-center gap-4 border-t border-gray-100 px-5">
+        <div className="flex flex-col gap-2 border-t border-gray-100 px-3 py-2 sm:px-5 md:h-14 md:flex-row md:items-center md:gap-4 md:py-0">
           <CaseSelector cases={cases} value={caseId} onChange={select} onCreate={createCase} />
-          <div id="step-tabs-slot" className="flex-1" />
+          <div id="step-tabs-slot" className="no-scrollbar -mx-3 min-w-0 flex-1 overflow-x-auto px-3 sm:mx-0 sm:px-0" />
         </div>
       </AppHeader>
       {caseId ? (

@@ -22,11 +22,12 @@ export function CompetencyTable() {
 
   return (
     <div>
-      <div className="mb-2 flex items-center gap-2">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
         {a ? <AiBadge /> : <span className="text-xs text-gray-500">아직 분석하지 않았습니다. 모든 항목이 미기재로 표시됩니다.</span>}
-        <span className="ml-auto text-xs text-gray-400">항목 {config.competencies.length}개 · 근거를 누르면 원문에서 강조</span>
+        <span className="text-xs text-gray-400 sm:ml-auto">항목 {config.competencies.length}개 · 근거를 누르면 원문에서 강조</span>
       </div>
-      <table className="w-full table-fixed border-collapse text-sm">
+      <div className="table-scroll">
+      <table className="w-full min-w-[640px] table-fixed border-collapse text-sm">
         <colgroup><col className="w-24" /><col className="w-32" /><col className="w-[28%]" /><col /><col className="w-24" /></colgroup>
         <thead>
           <tr><th className="th">묶음</th><th className="th">항목</th><th className="th">값</th><th className="th">근거</th><th className="th">확실성</th></tr>
@@ -49,6 +50,7 @@ export function CompetencyTable() {
           )}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

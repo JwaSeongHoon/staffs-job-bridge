@@ -96,18 +96,18 @@ export function PasteBox({ textareaRef }: { textareaRef: React.RefObject<HTMLTex
 
   return (
     <div className="card p-4">
-      <div className="mb-2 flex items-center gap-2">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
         <h2 className="section-title">자료 붙여넣기</h2>
         {example && (
           <button className="btn-secondary btn-xs" onClick={() => change(example)} title="이 사례·단계의 예제 자료를 넣습니다">
             예제 넣기
           </button>
         )}
-        <label className="ml-2 flex items-center gap-1 text-xs text-gray-600">
+        <label className="flex items-center gap-1 text-xs text-gray-600 sm:ml-2">
           <input type="checkbox" checked={prefs.quick_mode} onChange={(e) => setPrefs({ quick_mode: e.target.checked })} />
           바로 쓰기 모드(코칭 숨김)
         </label>
-        {last && <span className="ml-auto text-xs text-gray-400">마지막 분석 {new Date(last.created_at).toLocaleString("ko-KR")}</span>}
+        {last && <span className="w-full text-xs text-gray-400 sm:ml-auto sm:w-auto">마지막 분석 {new Date(last.created_at).toLocaleString("ko-KR")}</span>}
       </div>
       <label htmlFor="paste" className="sr-only">자료 붙여넣기</label>
       <textarea
@@ -118,7 +118,7 @@ export function PasteBox({ textareaRef }: { textareaRef: React.RefObject<HTMLTex
         value={text}
         onChange={(e) => change(e.target.value)}
       />
-      <div className="mt-2 flex items-center gap-2">
+      <div className="mt-2 flex flex-wrap items-center gap-2">
         <SourceChips kinds={kinds} />
         {status && <span className="text-xs text-orange-brand" role="status">{status}</span>}
         <button className="btn-primary ml-auto" onClick={analyze} disabled={busy}>

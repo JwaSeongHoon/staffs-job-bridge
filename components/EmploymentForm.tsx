@@ -30,7 +30,7 @@ export function EmploymentForm({ caseId, defaults, applicationId, onDone, onCanc
   return (
     <div className="rounded-lg border-2 border-brand-200 bg-brand-50/40 p-3" role="group" aria-label="취업자 등록">
       <h3 className="mb-2 text-sm font-bold text-brand-700">취업자 등록 — 실제 입사 확인 후 등록합니다 (채용예정은 등록하지 않음)</h3>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label className="label" htmlFor="emp-start">실제 취업일 *</label>
           <input id="emp-start" type="date" max={today} className={`input ${future ? "border-red-500" : ""}`} value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} />
@@ -56,7 +56,7 @@ export function EmploymentForm({ caseId, defaults, applicationId, onDone, onCanc
           <label className="label" htmlFor="emp-job">직무</label>
           <input id="emp-job" className="input" value={f.job} onChange={(e) => setF({ ...f, job: e.target.value })} />
         </div>
-        <div className="col-span-2">
+        <div className="sm:col-span-2">
           <label className="label" htmlFor="emp-cond">근무조건</label>
           <input id="emp-cond" className="input" value={f.conditions} onChange={(e) => setF({ ...f, conditions: e.target.value })} />
         </div>

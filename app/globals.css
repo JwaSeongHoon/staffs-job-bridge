@@ -84,6 +84,12 @@ h1, h2, h3, h4 { letter-spacing: -0.015em; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--color-brand-600); width: 1rem; height: 1rem; }
 :focus-visible { outline: 2px solid var(--color-brand-400); outline-offset: 2px; }
 ::selection { background: var(--color-brand-100); }
+.tabs::-webkit-scrollbar { display: none; }
+
+/* 터치 기기(휴대폰): 입력칸 글자가 16px보다 작으면 iOS가 포커스 때 화면을 확대하므로 16px로 맞춘다 */
+@media (pointer: coarse) and (max-width: 932px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+}
 
 /* ── Surfaces ─────────────────────────────── */
 @utility card { @apply rounded-2xl border border-gray-200/80 bg-white shadow-card; }
@@ -103,12 +109,13 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-brand-60
 @utility label { @apply mb-1 block text-xs font-medium text-gray-600; }
 
 /* ── Tabs (underline, Tab 1/2/3) ─────────── */
-@utility tabs { @apply flex gap-2 border-b border-gray-200; }
-@utility tab { @apply -mb-px border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-gray-500 transition-colors hover:text-gray-800; }
+/* 좁은 화면에서는 가로로 스크롤한다. overflow가 있으면 -mb-px 겹침이 잘리므로 밑줄은 inset 그림자로 그린다. */
+@utility tabs { @apply flex gap-2 overflow-x-auto; box-shadow: inset 0 -1px 0 var(--color-gray-200); scrollbar-width: none; }
+@utility tab { @apply shrink-0 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-gray-500 transition-colors hover:text-gray-800; }
 @utility tab-active { @apply border-brand-600 font-bold text-brand-600 hover:text-brand-600; }
 
 /* ── Pills (전체 / 채용 / 인재 …) ─────────── */
-@utility pill { @apply inline-flex h-9 items-center gap-1.5 rounded-full bg-gray-100 px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200; }
+@utility pill { @apply inline-flex h-9 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full bg-gray-100 px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-200; }
 @utility pill-active { @apply bg-brand-600 font-semibold text-white shadow-sm hover:bg-brand-700; }
 
 /* ── Tags: Label / Tag / New / HOT ──────── */
@@ -136,6 +143,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--color-brand-60
 /* ── Tables ───────────────────────────────── */
 @utility th { @apply border-b border-gray-200 bg-gray-50 px-3 py-2 text-left text-xs font-semibold text-gray-500; }
 @utility td { @apply border-b border-gray-100 px-3 py-2 align-top; }
+
+/* 넓은 표는 좁은 화면에서 가로 스크롤(표에는 min-w-[…]를 준다) */
+@utility table-scroll { @apply overflow-x-auto; -webkit-overflow-scrolling: touch; }
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 
 /* ── Dividers ─────────────────────────────── */
 @utility divider { @apply border-t border-gray-200; }

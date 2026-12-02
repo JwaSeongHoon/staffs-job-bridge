@@ -28,7 +28,7 @@ export function CoreQuestionsForm() {
 
   return (
     <div>
-      <div className="mb-3 flex items-center gap-3">
+      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         <div className="text-sm font-bold">확인 {done}/{defs.length}</div>
         <div className="h-2 w-40 overflow-hidden rounded-full bg-gray-100" role="progressbar" aria-valuemin={0} aria-valuemax={defs.length} aria-valuenow={done}>
           <div className="h-full bg-brand-600" style={{ width: `${(done / defs.length) * 100}%` }} />
@@ -62,7 +62,7 @@ function QuestionCard({ no, def, answer, source, onSave, onQuote }: {
   return (
     <li className={`rounded-lg border p-3 ${suggested ? "border-dashed border-violet-400 bg-violet-50/30" : "border-gray-200"}`}>
       <fieldset>
-        <legend className="mb-2 flex w-full items-center gap-2">
+        <legend className="mb-2 flex w-full flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-xs font-bold text-brand-600">{String(no).padStart(2, "0")}. {def.topic}</span>
           <span className="text-sm font-semibold text-gray-800">{def.text}</span>
           <span className={`chip ml-auto ${STATUS_STYLE[answer.status]}`}>{CORE_STATUS_LABEL[answer.status]}</span>
@@ -94,7 +94,7 @@ function QuestionCard({ no, def, answer, source, onSave, onQuote }: {
           </div>
         )}
         {def.sensitive && <p className="mt-1 text-xs text-gray-500">🔒 표시 선택지와 기타 메모는 상담사 전용입니다. AI 분석·공고 매칭·코칭에 보내지 않으며 AI가 제안하지 않습니다.</p>}
-        <div className="mt-2 flex items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           {suggested && (
             <>
               <AiBadge />

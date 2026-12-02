@@ -48,7 +48,7 @@ function DocBody({ postingId, kind }: { postingId: string; kind: "guide" | "log"
 
   return (
     <div>
-      <div className="mb-2 flex items-center gap-2">
+      <div className="mb-2 flex flex-wrap items-center gap-2">
         <span className="tag-new">AI 초안 — 공식기록이 아닙니다</span>
         <h3 className="text-sm font-bold">{title}</h3>
         {saved && <span className="text-xs text-gray-400">수정본 저장 {new Date(saved.updated_at).toLocaleString("ko-KR")}</span>}
@@ -57,7 +57,7 @@ function DocBody({ postingId, kind }: { postingId: string; kind: "guide" | "log"
       {kind === "guide" && conflict && <p className="mb-2 text-xs text-red-600">목표 충돌이 있어 첫 줄에 [목표 재상담 후 안내 권장]을 붙였습니다.</p>}
       <label htmlFor={`doc-${kind}`} className="sr-only">{title}</label>
       <textarea id={`doc-${kind}`} className="input h-72 font-mono text-[13px] leading-5" value={text} onChange={(e) => setText(e.target.value)} />
-      <div className="mt-2 flex justify-end gap-2">
+      <div className="mt-2 flex flex-wrap justify-end gap-2">
         <button className="btn-secondary" onClick={() => act(() => ds.saveDoc(bundle.case.id, key, title, text), "수정본을 사례에 저장했습니다.")}>수정본 저장</button>
         <button className="btn-primary" onClick={copy}>이 문서 복사</button>
       </div>
