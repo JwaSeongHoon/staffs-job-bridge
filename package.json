@@ -4,12 +4,16 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/check-env.mjs",
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:seed:gen": "tsx scripts/gen-seed.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^1.86.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
@@ -24,6 +28,7 @@
     "@types/react-dom": "^19.3.0",
     "postcss": "^8.5.34",
     "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

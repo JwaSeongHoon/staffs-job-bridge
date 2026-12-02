@@ -21,7 +21,10 @@ npm test            # vitest run (tests/**/*.test.ts, node 환경)
 npm run typecheck   # tsc --noEmit
 npx vitest run tests/retention.test.ts        # 파일 하나
 npx vitest run -t "시험 이름 일부"              # 이름으로 하나
+npm run db:seed:gen  # 시드 → supabase/seed.sql 재생성
 ```
+
+`npm run build` 전에 `scripts/check-env.mjs`(prebuild)가 `.env*`에서 `NEXT_PUBLIC_*KEY|SECRET|CODE|TOKEN*` 변수를 찾으면 빌드를 멈춘다. 환경변수 목록은 `.env.example`.
 
 R1 완료 조건: `npm run build`·`npm test` 통과, 새로고침 후 상태 유지.
 
@@ -37,7 +40,12 @@ R1 완료 조건: `npm run build`·`npm test` 통과, 새로고침 후 상태 �
 | `AnalysisSource` | `lib/ai/AnalysisSource.ts` | `lib/ai/mock-analyzer.ts` | `claude-analyzer` (R3, Route Handler 경유) |
 | `JobSource` | `lib/jobs/JobSource.ts` | `mock.ts`, `paste.ts` (`jobkorea.ts`는 자리만) | `jobkorea` (R4) |
 
-- 구현체 선택은 `lib/data/index.ts`의 `getDataSource()`/`getAnalysisSource()`에서 `NEXT_PUBLIC_DATA_MODE=mock|api`로 한다(`api`는 아직 미구현이라 throw).
+- 구현체 선택은 `lib/data/index.ts`의 `getDataSource()`/`getAnalysisSource()`에서 `NEXT_PUBLIC_DATA_MODE=mock|api`로 한다. `api` 모드는 `ApiSource`(`lib/data/api-source.ts`, fetch `/api/*`)와 `api-analyzer`(POST `/api/analyze`)를 쓴다.
+- **업무 규칙은 `lib/data/service.ts`의 `CaseService` 한 곳**에 있다. 브라우저(mock: `LocalStore`)와 서버(api: `SupabaseStore`, `lib/server/db.ts`)가 같은 서비스를 저장소만 바꿔 쓴다. 쓰기는 `Store.commit(Commit)` 한 번 = 한 트랜잭션(이력 포함). 시험은 `tests/helpers/memory-store.ts`.
+- 서버(`lib/server/`): `router.ts`(경로 표 + `.strict()` 본문 검사, `app/api/[...path]/route.ts`가 호출), `http.ts`(오류 → 상태 코드), `env.ts`(서버 환경변수), `access.ts` + `proxy.ts`(접근 코드 쿠키). `x-stepup-actor`(URI 인코딩)·`x-stepup-today`·`x-stepup-fail`은 운영에서 기준일·실패 스위치를 무시한다.
+- DB(Supabase): `supabase/migrations/0001_init.sql`(표), `0002_functions.sql`(`stepup_commit` 범용 트랜잭션: `cases.rev` 낙관적 잠금 → 40001 = ConflictError, 하위 표 동기화, 이력). RLS 켜고 정책 없음, anon/authenticated 권한 회수 — 서버 secret 키로만 접근. 행 변환은 `lib/data/rows.ts`.
+- AI(R3): `lib/ai/analyze-core.ts`(요청 검사·프롬프트 조립·후처리, 순수), `claude-analyzer.ts`(server-only, 스트리밍 + `fallbacks: "default"` + JSON 추출·Zod 검사, 불일치 시 1회 재요청. 구조화 출력 `output_config.format`은 이 스키마에서 "grammar too large" 400이라 쓰지 않고 JSON Schema를 system에 넣는다), `output-schema.ts`(튜플 필드를 객체로 바꾼 모델용 스키마), 프롬프트는 `lib/ai/prompts/*.md`. `AI_PROVIDER=mock`이면 서버에서도 목 분석기(예제 외 입력은 422 `not_example`).
+- 공고 검색(R4): `lib/jobs/server/jobkorea.ts`의 `ADAPTER_READY`가 false인 동안 `/api/jobs/search`는 503, `/api/health`의 `jobs=false`로 화면 버튼이 비활성.
 - 클라이언트 진입: `app/layout.tsx`(서버)가 `lib/config/server.ts`로 `data/*.csv`를 읽어 `components/AppProvider.tsx`에 넘긴다. 컴포넌트는 `useApp()`으로 `ds`, `config`, `today`, `run()`(오류·알림 처리 래퍼)을 얻는다. 전역 상태 라이브러리는 쓰지 않는다.
 - 화면: `/` = S1 상담 작업대(`components/workbench/`), `/cases` = 사례 목록, `/followups` = 후속조치/사후관리 탭.
 - `lib/domain/`: React·브라우저 API에 의존하지 않는 순수 함수만 둔다(`rules.ts` 업무 규칙, `retention.ts` 사후관리 날짜 계산, `apply.ts` 분석 결과 병합, `request.ts` 분석 요청 생성, `core-questions.ts`). "오늘"은 반드시 인자로 받는다(시험에서 기준일 고정). 단위 시험은 이 계층을 대상으로 한다.

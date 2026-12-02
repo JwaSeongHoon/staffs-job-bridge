@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { useCase } from "@/components/workbench/CaseContext";
 import { findPii, piiMessage } from "@/lib/guard";
+import { loadHealth } from "@/lib/health";
 import { jobkoreaSource } from "@/lib/jobs/jobkorea";
 import { JOB_SEARCH_UNAVAILABLE } from "@/lib/jobs/JobSource";
 import { mockJobSource } from "@/lib/jobs/mock";
@@ -16,6 +17,11 @@ export function PostingsPanel() {
   const [paste, setPaste] = useState(false);
   const [raw, setRaw] = useState("");
   const [searchMsg, setSearchMsg] = useState("");
+  const [canSearch, setCanSearch] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [keyword, setKeyword] = useState("");
+  const [region, setRegion] = useState("");
+  useEffect(() => { void loadHealth().then(() => setCanSearch(jobkoreaSource.available())); }, []);
 
   async function loadMock() {
     const ps = (await run(() => mockJobSource.fetch({ caseId: bundle.case.id }))) ?? [];
@@ -31,8 +37,23 @@ export function PostingsPanel() {
     if (r) { setRaw(""); setPaste(false); }
   }
   function search() {
-    // 잡코리아(R4): 서버 Route Handler에서만, JobQuery(직무 키워드·지역·임금 범위)만 전송. R1은 사용 불가.
-    if (!jobkoreaSource.available()) setSearchMsg(JOB_SEARCH_UNAVAILABLE);
+    // 잡코리아(R4): 서버 Route Handler에서만, JobQuery(직무 키워드·지역·임금 범위)만 전송. /api/health의 jobs가 거짓이면 사용 불가.
+    if (!jobkoreaSource.available()) return setSearchMsg(JOB_SEARCH_UNAVAILABLE);
+    setSearchMsg("");
+    setSearching(!searching);
+  }
+  async function runSearch(e: React.FormEvent) {
+    e.preventDefault();
+    if (!keyword.trim()) return notify("직무 키워드를 입력하세요.");
+    let ps: Awaited<ReturnType<typeof jobkoreaSource.fetch>> = [];
+    try {
+      ps = await jobkoreaSource.fetch({ keyword: keyword.trim(), region: region.trim() || undefined });
+    } catch (err) {
+      return setSearchMsg(err instanceof Error ? err.message : JOB_SEARCH_UNAVAILABLE);
+    }
+    if (!ps.length) return notify("검색 결과가 없습니다.");
+    const r = await act(async () => { await ds.savePostings(bundle.case.id, ps); return true; }, `공고 ${ps.length}건을 가져왔습니다.`);
+    if (r) setSearching(false);
   }
 
   return (
@@ -40,11 +61,23 @@ export function PostingsPanel() {
       <div className="flex flex-wrap items-center gap-2">
         <button className="btn-secondary" onClick={loadMock}>목 공고 불러오기</button>
         <button className="btn-secondary" onClick={() => setPaste(!paste)} aria-expanded={paste}>원문 붙여넣기</button>
-        <button className="btn border border-dashed border-gray-300 text-gray-400" aria-disabled="true" onClick={search} title="R4(잡코리아 API)에서 연결 예정">
+        <button
+          className={canSearch ? "btn-secondary" : "btn border border-dashed border-gray-300 text-gray-400"}
+          aria-disabled={!canSearch} aria-expanded={canSearch ? searching : undefined} onClick={search}
+          title={canSearch ? "직무 키워드·지역만 서버로 보냅니다" : "잡코리아 API가 연결되지 않았습니다"}
+        >
           공고 검색 (잡코리아)
         </button>
         {searchMsg && <span className="text-sm text-orange-brand" role="status">{searchMsg}</span>}
       </div>
+      {searching && (
+        <form onSubmit={runSearch} className="flex flex-wrap items-end gap-2 rounded-lg border border-gray-200 p-2">
+          <div><label className="label" htmlFor="job-keyword">직무 키워드</label><input id="job-keyword" className="input h-8" value={keyword} onChange={(e) => setKeyword(e.target.value)} /></div>
+          <div><label className="label" htmlFor="job-region">지역(선택)</label><input id="job-region" className="input h-8" value={region} onChange={(e) => setRegion(e.target.value)} /></div>
+          <button className="btn-primary btn-xs">검색</button>
+          <span className="text-xs text-gray-500">구직자 정보는 보내지 않습니다.</span>
+        </form>
+      )}
       {paste && (
         <div className="rounded-lg border border-gray-200 p-2">
           <label className="label" htmlFor="posting-raw">공고 원문 (블록마다 ‘[공고 ID] 제목’으로 시작, ‘회사: / 근무지: / 실제 근무지: / 필수: / 우대: / 임금: / 근무시간: / 고용형태: / 마감:’ 줄을 읽습니다)</label>

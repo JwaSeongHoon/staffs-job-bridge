@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ClipboardList, FolderOpen, RotateCcw, CalendarCheck, CalendarDays, UserRound } from "lucide-react";
+import { useEffect, useState } from "react";
 import { ACTORS } from "@/lib/domain/schemas";
+import { loadHealth, type Health } from "@/lib/health";
 import type { Actor } from "@/lib/domain/types";
 import { useApp } from "./AppProvider";
 
@@ -25,10 +27,14 @@ function StaffsLogo() {
 export function AppHeader({ children }: { children?: React.ReactNode }) {
   const { ds, prefs, setPrefs, run, today, bump } = useApp();
   const path = usePathname();
+  const [health, setHealth] = useState<Health | null>(null);
+  useEffect(() => { if (ds.mode === "api") void loadHealth().then(setHealth); }, [ds.mode]);
+  const what = ds.mode === "mock" ? "목 데이터" : "서버 데이터";
 
   async function reset() {
-    if (!confirm("목 데이터를 시드 상태로 초기화합니다. 지금까지 입력한 내용이 모두 사라집니다. 계속할까요?")) return;
-    await run(() => ds.resetAll(), "목 데이터를 초기화했습니다.");
+    if (!confirm(`${what}를 시드 상태로 초기화합니다. 지금까지 입력한 내용이 모두 사라집니다${ds.mode === "api" ? "(다른 사용자 포함)" : ""}. 계속할까요?`)) return;
+    const done = await run(async () => { await ds.resetAll(); return true; }, `${what}를 초기화했습니다.`);
+    if (!done) return;
     bump();
     window.location.href = "/";
   }
@@ -66,7 +72,12 @@ export function AppHeader({ children }: { children?: React.ReactNode }) {
             </select>
           </label>
           {ds.mode === "mock" && <span className="tag-new">목 데이터</span>}
-          <button className="btn-ghost btn-xs" onClick={reset} title="시드로 초기화"><RotateCcw className="size-3.5" aria-hidden />목 데이터 초기화</button>
+          {ds.mode === "api" && (
+            <span className="tag-new" title="서버 상태(/api/health)">
+              {health ? `${health.db ? "서버 저장" : "서버 저장 연결 안 됨"} · ${{ mock: "AI 예제", claude: "AI 연결", off: "AI 꺼짐" }[health.ai]}` : "서버 저장"}
+            </span>
+          )}
+          <button className="btn-ghost btn-xs" onClick={reset} title="시드로 초기화"><RotateCcw className="size-3.5" aria-hidden />{what} 초기화</button>
         </div>
       </div>
       {children}
