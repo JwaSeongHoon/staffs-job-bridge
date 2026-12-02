@@ -1,0 +1,39 @@
+{
+  "milestones": [
+    { "id": "week1", "label": "1주", "items": [
+      { "id": "attend", "text": "실제 출근" },
+      { "id": "match", "text": "안내와 실제 직무·임금·근무시간·근무지 일치" },
+      { "id": "early", "text": "초기 불편·지원 필요" } ] },
+    { "id": "m1", "label": "1개월", "items": [
+      { "id": "stay", "text": "근속" },
+      { "id": "adapt", "text": "직무 이해·업무 적응" },
+      { "id": "relation", "text": "동료·상사 관계" },
+      { "id": "promise", "text": "약속사항 이행" },
+      { "id": "quit", "text": "퇴사 고민" } ] },
+    { "id": "m2", "label": "2개월", "items": [
+      { "id": "stay", "text": "근속" },
+      { "id": "burden", "text": "업무 부담·통근·근무시간" },
+      { "id": "conflict", "text": "직장 내 갈등" },
+      { "id": "support", "text": "상담·지원 필요" } ] },
+    { "id": "m3", "label": "3개월", "items": [
+      { "id": "stay", "text": "근속" },
+      { "id": "probation", "text": "수습·계약기간 변화(해당 시)" },
+      { "id": "satisfaction", "text": "직무 만족도" },
+      { "id": "risk", "text": "퇴사 가능성·지원 방안" } ] },
+    { "id": "m4", "label": "4개월", "items": [
+      { "id": "stay", "text": "근속" },
+      { "id": "improve", "text": "이전 어려움 개선" },
+      { "id": "change", "text": "근무조건 변화" },
+      { "id": "extra", "text": "추가 지원" } ] },
+    { "id": "m5", "label": "5개월", "items": [
+      { "id": "stay", "text": "근속" },
+      { "id": "contract_end", "text": "계약 종료·퇴사 예정" },
+      { "id": "barrier", "text": "고용유지 장애 요인" },
+      { "id": "next", "text": "필요한 지원·다음 연락" } ] },
+    { "id": "m6", "label": "6개월", "items": [
+      { "id": "stay6", "text": "6개월 시점 실제 근속" },
+      { "id": "evidence", "text": "확인 근거·확인일" },
+      { "id": "open_support", "text": "미결 지원사항" },
+      { "id": "closing", "text": "향후 지원 안내·종결 기록" } ] }
+  ]
+}

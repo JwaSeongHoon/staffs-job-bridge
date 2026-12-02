@@ -1,0 +1,75 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ClipboardList, FolderOpen, RotateCcw, CalendarCheck, CalendarDays, UserRound } from "lucide-react";
+import { ACTORS } from "@/lib/domain/schemas";
+import type { Actor } from "@/lib/domain/types";
+import { useApp } from "./AppProvider";
+
+const NAV = [
+  { href: "/", label: "상담 작업대", icon: ClipboardList },
+  { href: "/cases", label: "사례 목록", icon: FolderOpen },
+  { href: "/followups", label: "후속조치·사후관리", icon: CalendarCheck },
+];
+
+/** STAFFS 워드마크: 'A'를 가로획 없는 Λ로 표현 */
+function StaffsLogo() {
+  return (
+    <span className="select-none text-[22px] font-extrabold leading-none tracking-[-0.02em] text-brand-600" aria-label="STAFFS">
+      ST<span className="inline-block scale-x-110">Λ</span>FFS
+    </span>
+  );
+}
+
+export function AppHeader({ children }: { children?: React.ReactNode }) {
+  const { ds, prefs, setPrefs, run, today, bump } = useApp();
+  const path = usePathname();
+
+  async function reset() {
+    if (!confirm("목 데이터를 시드 상태로 초기화합니다. 지금까지 입력한 내용이 모두 사라집니다. 계속할까요?")) return;
+    await run(() => ds.resetAll(), "목 데이터를 초기화했습니다.");
+    bump();
+    window.location.href = "/";
+  }
+
+  return (
+    <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur">
+      <div className="flex h-14 items-center gap-5 px-5">
+        <Link href="/" className="flex items-center gap-3" aria-label="STEP-UP 홈">
+          <StaffsLogo />
+          <span className="h-5 w-px bg-gray-300" aria-hidden />
+          <span className="text-sm font-bold text-gray-800">STEP-UP <span className="font-medium text-gray-500">상담 실무 지원</span></span>
+        </Link>
+        <nav className="flex gap-1" aria-label="주 메뉴">
+          {NAV.map((n) => {
+            const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
+            const Icon = n.icon;
+            return (
+              <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
+                className={`flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm transition-colors ${active ? "bg-brand-50 font-bold text-brand-600" : "font-medium text-gray-600 hover:bg-gray-100"}`}>
+                <Icon className="size-4" strokeWidth={active ? 2.4 : 2} aria-hidden />
+                {n.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="ml-auto flex items-center gap-3">
+          <span className="flex items-center gap-1 text-xs text-gray-500" title="기준일(?today=YYYY-MM-DD로 고정 가능)">
+            <CalendarDays className="size-3.5" aria-hidden />기준일 <b className="font-semibold text-gray-700">{today}</b>
+          </span>
+          <label className="flex items-center gap-1.5 text-xs text-gray-600">
+            <UserRound className="size-3.5" aria-hidden />
+            <span className="sr-only">역할</span>
+            <select className="input h-8 w-auto py-0 text-xs" value={prefs.role} onChange={(e) => setPrefs({ role: e.target.value as Actor })} aria-label="역할">
+              {ACTORS.map((a) => <option key={a}>{a}</option>)}
+            </select>
+          </label>
+          {ds.mode === "mock" && <span className="tag-new">목 데이터</span>}
+          <button className="btn-ghost btn-xs" onClick={reset} title="시드로 초기화"><RotateCcw className="size-3.5" aria-hidden />목 데이터 초기화</button>
+        </div>
+      </div>
+      {children}
+    </header>
+  );
+}
